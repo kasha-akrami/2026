@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #33270f;
+    background: #f6f1e4;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 15% 10%, rgba(233,223,200,.75), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 85% 30%, rgba(238,229,208,.7), transparent 70%),
+      radial-gradient(ellipse 65% 40% at 30% 75%, rgba(231,219,192,.65), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 90%, rgba(240,232,212,.7), transparent 70%);
+    background-attachment: fixed;
+  }
+  /* ---------- COVER ---------- */
+  .cover {
+    position: sticky; top: 0; height: 100vh; height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem 1.5rem; z-index: 1;
+    will-change: opacity, transform;
+    background-color: #f6f1e4;
+  }
+  .cover blockquote {
+    font-style: normal; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;
+    font-size: clamp(2rem, 6vw, 3.1rem);
+    line-height: 1.35; max-width: 34ch;
+  }
+  .cover blockquote .attr { font-style: normal; font-size: .62em; white-space: nowrap; }
+  .cover .byline { margin-top: 1.15rem; font-size: clamp(1.02rem, 2.6vw, 1.32rem); letter-spacing: .05em; color: #5a4a2f; }
+  .cover .year {
+    position: absolute; bottom: 2rem; left: 0; right: 0;
+    font-family: system-ui, sans-serif; font-size: .72rem; letter-spacing: .3em; color: #8a744a;
+  }
+  /* ---------- CONTENT ---------- */
+  .content { position: relative; z-index: 2; }
+  .writing {
+    max-width: 680px; margin: 0 auto; padding: 18vh 1.5rem 3vh;
+  }
+  .writing p {
+    font-size: clamp(1.08rem, 2.6vw, 1.28rem); line-height: 1.85; margin-bottom: 1.9em;
+    opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease;
+  }
+  .writing p.visible { opacity: 1; transform: none; }
+  .writing p.closing { }
+  .writing .dateline {
+    font-family: system-ui, sans-serif; font-size: clamp(.8rem, 3.1vw, 1.05rem); letter-spacing: .15em; font-weight: 700; white-space: nowrap;
+    text-transform: uppercase; color: #8a744a; text-align: center;
+    margin: 3.2em 0 2.4em;
+  }
+  .writing .dateline:first-child { margin-top: 0; }
+  .writing .dateline .rule { display: block; width: 44px; height: 1px; background: #a08c5a; margin: 0 auto 1.1em; }
+  .writing .dad {
+    text-align: center; font-size: clamp(1.08rem, 2.6vw, 1.28rem); line-height: 1.85;
+    font-style: italic; font-weight: 400; color: #6b5836;
+  }
+
+  /* ---------- PHOTOS (Tumblr-style masonry: natural sizes, puzzle fit) ---------- */
+  .next { max-width: 1180px; margin: 0 auto; padding: 1vh 10px 22vh; }
+  .next .rule { width: 44px; height: 1px; background: #a08c5a; margin: 0 auto 2.2rem; }
+  .next > p {
+    font-family: system-ui, sans-serif; font-size: .8rem; letter-spacing: .22em;
+    text-transform: uppercase; color: #9a855a; text-align: center;
+  }
+  .masonry { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 8px; grid-auto-flow: dense; gap: 8px; margin-top: .6rem; }
+  @media (max-width: 640px) { .masonry { grid-template-columns: repeat(2, 1fr); } }
+  .masonry .ph { margin: 0; }
+  .masonry .ph.wide { grid-column: span 2; }
+  .feature { max-width: 400px; margin: 8px auto 20px; }
+  .feature img { width: 100%; height: auto; display: block; border-radius: 3px; }
+  .feature figcaption { text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; line-height: 1.55; color: #6d5836; margin-top: 12px; padding: 0 10px; }
+  .interlude { margin: 2px auto 6px; max-width: 400px; }
+  .interlude img { width: 100%; height: auto; display: block; border-radius: 3px; }
+  .masonry .ph img, .masonry .ph video { width: 100%; height: 100%; object-fit: cover; }
+  .chapter { display: flex; align-items: center; gap: 14px; margin: 3.2rem 0 1.4rem; }
+  .chapter:first-child { margin-top: .4rem; }
+  .chapter .line { flex: 1; height: 1px; background: rgba(160,140,90,.45); }
+  .place { text-align: center; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: #a08c5a; margin: 0 0 14px; }
+    .place.mid { margin-top: 30px; }
+  .story { max-width: 660px; margin: 4px auto 22px; padding: 0 14px; }
+  .story p { font-size: clamp(1.02rem, 2.4vw, 1.18rem); line-height: 1.85; margin-bottom: 1.6em; }
+  .story p:last-child { margin-bottom: 0; }
+  .story-photo { float: left; width: 38%; max-width: 250px; margin: 6px 18px 10px 0; border-radius: 6px; }
+  .story::after { content: ""; display: block; clear: both; }
+  .overview { max-width: 660px; margin: 54px auto 6px; padding: 0 14px; }
+  .overview h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: bold; text-align: center; font-size: clamp(1.5rem, 4.4vw, 2rem); color: #4a3a22; margin: 0 0 24px; }
+  .overview .row { display: flex; gap: 14px; align-items: baseline; padding: 13px 2px; border-top: 1px solid rgba(160,140,90,.45); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1rem, 2.6vw, 1.13rem); line-height: 1.65; color: #4a3a22; }
+  .overview .row.last { border-bottom: 1px solid rgba(160,140,90,.45); }
+  .overview .wrapped-title { text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.15rem, 3vw, 1.35rem); color: #4a3a22; margin: 38px 0 16px; }
+  .overview .wrapped-row { display: flex; gap: 10px; justify-content: center; align-items: flex-start; max-width: 670px; margin: 0 auto; }
+  .overview .wrapped { flex: 1 1 0; max-width: 320px; }
+  .overview .wrapped img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  html { scroll-behavior: smooth; }
+  .chapter { scroll-margin-top: 16px; }
+  .toc { text-align: center; margin: 36px auto 4px; max-width: 580px; font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; line-height: 2.1; color: #a08c5a; }
+  .toc a { color: #4a3a22; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc-label { text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a08c5a; margin: 36px auto 0; }
+  .toc.stories { margin-top: 0; }
+  .story[id] { scroll-margin-top: 16px; }
+  .overview .disclaimer { text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: .92rem; color: #8a744e; margin: 14px auto 0; }
+  div.closing { text-align: center; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.25rem, 3.4vw, 1.7rem); color: #6d5836; margin: 36px auto 6px; padding: 0 14px; }
+  .quote-photo { position: relative; }
+  .quote-photo blockquote { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; font-style: italic; font-size: clamp(1.15rem, 3.2vw, 1.5rem); line-height: 1.55; padding: 0 36px; text-shadow: 0 1px 16px rgba(50,25,0,.55), 0 0 4px rgba(50,25,0,.4); }
+  .quote-photo blockquote .attr { font-style: normal; font-size: .62em; white-space: nowrap; margin-top: .8em; }
+  .quote-photo blockquote.wrap { font-style: normal; }
+    .tripmark { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+    .tripmark .line { flex: 1; height: 1px; background: #d8c49a; }
+    .tripmark .star { color: #a08c5a; font-size: 1.05rem; line-height: 1; }
+    .tripmark.mid { margin-top: 30px; }
+    .chapter .sub { font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: #a08c5a; white-space: nowrap; }
+    .chapter .name { font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; color: #7a6438; letter-spacing: .04em; }
+  .ph {
+    position: relative; overflow: hidden; border-radius: 3px; background: #e7dfca;
+    margin: 0 0 10px; break-inside: avoid;
+  }
+  .ph img { width: 100%; height: auto; display: block; }
+  .ph video { width: 100%; height: auto; display: block; background: #e7dfca; pointer-events: none; }
+  .ph .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; text-align: left;
+    padding: 2.2rem 14px 12px; color: #fff8e9;
+    font-family: Georgia, 'Times New Roman', serif; font-size: .98rem; line-height: 1.4;
+    background: linear-gradient(transparent, rgba(38,29,10,.78));
+    opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  .ph:hover .cap, .ph:focus .cap, .ph:active .cap { opacity: 1; transform: none; }
+  .ph .play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(25, 18, 5, .55); color: #fff6e0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; padding-left: 4px; pointer-events: none;
+  }
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: rgba(160,140,90,.55); z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="cover" id="cover">
+  <blockquote>2026</blockquote>
+</header>
+
+<main class="content">
+  <section class="writing" id="writing">
+    <p>This year&rsquo;s holiday card looks a bit different. There were more adventures and people than I thought a two-sided card could hold. Not to mention, I reached two years off Instagram this year! So where else to highlight some of my favorite pictures and videos than here?</p>
+    <p>All that said: I hope your 2026 was healthy and happy. To my family and friends, I&rsquo;m lucky to have you all in my life.</p>
+    <p>How to measure a good life? I guess that depends on the person. But to me, the quality and longevity of my relationships matter, a lot. This was a great year in that regard.</p>
+    <p class="closing">Happy Holidays, Happy New Year, and I&rsquo;ll see you soon ☺️</p>
+
+    <div class="overview">
+      <h2>Highlights</h2>
+      <div class="row"><span class="emo">👩‍❤️‍💋‍👨</span><span>Weddings &mdash; Kimya &amp; Alex · Leva &amp; Joe · Sofia &amp; Alex</span></div>
+      <div class="row"><span class="emo">👋</span><span>Visitors &mdash; Bara (SF) · Eli (SEA) · Jaren (SF) · Kami (SF) · Mishaela (DC)</span></div>
+      <div class="row"><span class="emo">🌍</span><span>Countries &mdash; Hungary · Italy · Spain · Switzerland · Vietnam</span></div>
+      <div class="row"><span class="emo">🌆</span><span>US Cities &mdash; Los Angeles · New York City · San Diego · San Francisco · Seattle</span></div>
+      <div class="row last"><span class="emo">✈️</span><span>Miles Flown &mdash; 48,138</span></div>
+      <div class="wrapped-title">🎵 Spotify Wrapped</div>
+      <div class="wrapped-row"><div class="wrapped"><img src="images/wrapped.jpg" alt="Spotify Wrapped 2026"></div><div class="wrapped"><img src="images/wrapped-songs.jpg" alt="My Top Songs of 2026"></div></div>
+      <div class="disclaimer">Disclaimer: I only listen to old Kanye before he went crazy 💀</div>
+      <div class="toc-label">Click to Jump</div>
+      <div class="toc"><a href="#january">January</a> · <a href="#february">February</a> · <a href="#march">March</a> · <a href="#april">April</a> · <a href="#may">May</a> · <a href="#june">June (🇮🇹 🇭🇺)</a> · <a href="#july">July (LA, SEA, NYC)</a> · <a href="#august">August (SF)</a> · <a href="#september">September (🇮🇹 🇨🇭 🇪🇸)</a> · <a href="#october">October (SF)</a> · <a href="#november">November (SD, LA)</a> · <a href="#december">December</a></div>
+
+    </div>
+  
+    <section class="next">
+    <div class="chapter" id="january"><span class="line"></span><span class="name">January</span><span class="line"></span></div>
+      <div class="masonry">
+<figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jan-1.jpg" alt=""></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jan-2.jpg" alt=""></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/jan-3.jpg" alt=""></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jan-4.jpg" alt=""></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jan-6.jpg" alt=""></figure>
+      </div>
+      <div class="chapter" id="february"><span class="line"></span><span class="name">February</span><span class="line"></span></div>
+      <div class="masonry">
+<figure data-ar="0.75" class="ph" tabindex="0"><img src="images/feb-1.jpg" alt=""></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/feb-2.jpg" alt=""></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/feb-3.jpg" alt=""></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/feb-4.jpg" alt=""></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/feb-5.jpg" alt=""></figure>
+      </div>
+      <div class="chapter" id="march"><span class="line"></span><span class="name">March</span><span class="line"></span></div>
+      <div class="masonry">
+<figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/mar-4.mp4" poster="images/mar-4.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-7.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-8.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/mar-v1.mp4" poster="images/mar-v1.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/mar-12.mp4" poster="images/mar-12.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-21.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/mar-25.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/mar-26.jpg" alt="" loading="lazy"></figure>
+      </div>
+    <div class="chapter" id="april"><span class="line"></span><span class="name">April</span><span class="line"></span></div>
+      <div class="masonry">
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/apr-7.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/apr-8.mp4" poster="images/apr-8.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/apr-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/apr-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/apr-11.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/apr-12.jpg" alt="" loading="lazy"></figure>
+      </div>
+      <div class="chapter" id="may"><span class="line"></span><span class="name">May</span><span class="line"></span></div>
+      <div class="masonry">
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/may-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/may-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/may-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/may-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/may-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/may-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/may-8.jpg" alt="" loading="lazy"></figure>
+      </div>
+    </section>
+    
+      <div class="chapter" id="june"><span class="line"></span><span class="name">June</span><span class="line"></span></div>
+      <div class="masonry">
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jun-1.mp4" poster="images/jun-1.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-2.jpg" alt="" loading="lazy"></figure>
+      </div>
+      <div class="tripmark"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+      <div class="place">Tuscany, Italy</div>
+      <div class="masonry">
+      <figure data-ar="0.5625" class="ph" tabindex="0"><video src="videos/jun-florence.mp4" poster="images/jun-florence.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-7.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-8.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-11.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-12.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-21.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-22.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-23.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-25.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-26.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph wide" tabindex="0"><img src="images/jun-27.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jun-28.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-29.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-30.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-31.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-32.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-33.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jun-34.mp4" poster="images/jun-34.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-35.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-37.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-39.jpg" alt="" loading="lazy"></figure>
+      </div>
+            <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+      <div class="place">Budapest, Hungary</div>
+      <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-40.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-41.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-42.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-43.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-44.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-45.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-46.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-47.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-48.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jun-51.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-52.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-53.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-54.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-56.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-58.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-59.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jun-61.mp4" poster="images/jun-61.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-62.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jun-63.mp4" poster="images/jun-63.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-64.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-65.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-66.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-67.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-68.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-69.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-71.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jun-72.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-74.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-75.jpg" alt="" loading="lazy"></figure>
+      </div>
+      <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+      <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-76.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-77.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jun-79.jpg" alt="" loading="lazy"></figure>
+      </div>
+    <div class="chapter" id="july"><span class="line"></span><span class="name">July</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-7.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Los Angeles &amp; Orange County</div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jul-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-11.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-12.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-21.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-22.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-25.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Seattle</div>
+    <div class="masonry">
+<figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jul-27.mp4" poster="images/jul-27.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-29.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-30.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-31.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-34.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/jul-35.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-37.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-39.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jul-41.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jul-42.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-43.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-44.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-45.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-46.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-47.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-48.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-49.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-50.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-51.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-52.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-53.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-54.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-55.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-56.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-57.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">New York City</div>
+    
+    <div class="masonry">
+      <figure data-ar="1.7771" class="ph" tabindex="0"><video src="videos/jul-62.mp4" poster="images/jul-62.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jul-64.mp4" poster="images/jul-64.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-66.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-67.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-68.jpg" alt="" loading="lazy"></figure><figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jul-65.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jul-69.mp4" poster="images/jul-69.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-70.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-71.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-72.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-73.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-74.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-75.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-76.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-77.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-78.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-79.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.562" class="ph" tabindex="0"><img src="images/jul-82.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-83.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-84.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-86.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-87.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jul-88.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-89.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-91.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-92.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-93.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-94.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/jul-95.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-96.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/jul-112.jpg" alt="" loading="lazy"></figure>
+            <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-97.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-98.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-99.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-100.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-101.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-102.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-103.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-104.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-105.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/jul-106.mp4" poster="images/jul-106.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-107.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-108.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-110.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/jul-111.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="chapter" id="august"><span class="line"></span><span class="name">August</span><span class="line"></span></div>
+    <div class="tripmark"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">San Francisco</div>
+    
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/aug-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-7.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-8.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/aug-12.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-21.jpg" alt="" loading="lazy"></figure>
+          <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/aug-22.mp4" poster="images/aug-22.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-27.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/aug-28.mp4" poster="images/aug-28.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/aug-30.mp4" poster="images/aug-30.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-32.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-33.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-34.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-35.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-39.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/aug-42.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="chapter" id="september"><span class="line"></span><span class="name">September</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-1.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-7.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Northern Italy &amp; Venice</div>
+    <figure class="feature">
+      <img src="images/sep-88.jpg" alt="" loading="lazy">
+      <figcaption>&ldquo;Peace to you, Mark, my Evangelist.&rdquo;</figcaption>
+    </figure>
+
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-9.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.5627" class="ph wide" tabindex="0"><video src="videos/sep-11.mp4" poster="images/sep-11.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-12.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/sep-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-22.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-23.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-25.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-27.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-29.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-30.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.46" class="ph" tabindex="0"><img src="images/sep-31.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/sep-32.mp4" poster="images/sep-32.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-33.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-34.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-35.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-37.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-39.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-40.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/sep-41.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-43.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-44.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-45.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-46.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-47.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-42.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-48.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-49.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-50.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-51.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-52.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/sep-53.mp4" poster="images/sep-53.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-54.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-55.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-56.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-57.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-58.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-59.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-60.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-62.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-63.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-64.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-65.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-66.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-71.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-72.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-73.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-74.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-75.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-76.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-78.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-79.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-80.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-81.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-82.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-83.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-85.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-86.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-87.jpg" alt="" loading="lazy"></figure>
+      
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-89.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-90.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-91.jpg" alt="" loading="lazy"></figure>
+      
+      
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/sep-93.jpg" alt="" loading="lazy"></figure><figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-94.jpg" alt="" loading="lazy"></figure><figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-92.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-96.jpg" alt="" loading="lazy"></figure><figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-95.jpg" alt="" loading="lazy"></figure>
+      
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Zurich, Switzerland</div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-97.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-98.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-99.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-100.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-101.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-102.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Stuttgart, Germany</div>
+    <figure class="interlude"><img src="images/sep-103.jpg" alt="" loading="lazy"></figure>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Barcelona, Spain</div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-104.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/sep-105.mp4" poster="images/sep-105.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-106.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-107.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-108.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-109.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-110.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-111.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-112.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-113.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-114.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-115.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-116.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-117.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-118.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-119.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-120.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-121.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/sep-122.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-123.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/sep-124.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-125.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-126.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-127.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-128.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-129.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-130.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-131.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-132.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-133.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-134.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-135.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-136.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-137.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-138.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/sep-139.jpg" alt="" loading="lazy"></figure>
+    </div>
+        <div class="chapter" id="october"><span class="line"></span><span class="name">October</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-8.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/oct-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-11.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/oct-18.mp4" poster="images/oct-18.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-19.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-20.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-21.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-23.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">San Francisco &amp; Stanford</div>
+    
+    <div class="masonry">
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/oct-24.mp4" poster="images/oct-24.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-27.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-29.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-30.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-31.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-32.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-33.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-34.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/oct-35.mp4" poster="images/oct-35.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-37.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/oct-39.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-40.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/oct-41.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/oct-42.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-43.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-44.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-45.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-46.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-47.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-48.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/oct-49.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-50.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-51.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.46" class="ph" tabindex="0"><img src="images/oct-52.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-55.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-56.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-57.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-58.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-59.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-60.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-61.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-64.jpg" alt="" loading="lazy"></figure>
+    </div>
+    <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-65.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-66.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-68.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-70.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-71.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-72.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-73.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-74.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/oct-75.mp4" poster="images/oct-75.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/oct-76.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-77.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/oct-78.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-79.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/oct-80.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-81.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-82.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-83.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-84.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-85.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-86.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-87.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/oct-89.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/oct-91.jpg" alt="" loading="lazy"></figure>
+    </div>
+            <div class="chapter" id="november"><span class="line"></span><span class="name">November</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-60.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-7.jpg" alt="" loading="lazy"></figure>
+    </div>
+            <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">San Diego</div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-8.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/nov-9.mp4" poster="images/nov-9.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-10.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-11.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-12.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-13.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-14.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-15.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><img src="images/nov-16.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/nov-17.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-18.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/nov-21.mp4" poster="images/nov-21.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-22.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-23.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-24.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-25.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-26.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.5068" class="ph" tabindex="0"><img src="images/nov-booth-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.5068" class="ph" tabindex="0"><img src="images/nov-booth-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.4922" class="ph" tabindex="0"><img src="images/nov-booth-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.483" class="ph" tabindex="0"><img src="images/nov-booth-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.5007" class="ph wide" tabindex="0"><img src="images/nov-booth-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.4608" class="ph" tabindex="0"><img src="images/nov-booth-6.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.6381" class="ph" tabindex="0"><img src="images/nov-booth-7.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="1.3333" class="ph" tabindex="0"><img src="images/nov-27.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-29.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-31.jpg" alt="" loading="lazy"></figure>
+    </div>
+            <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-32.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-33.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/nov-34.mp4" poster="images/nov-34.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-35.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-36.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-37.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-38.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-39.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/nov-40.mp4" poster="images/nov-40.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-41.jpg" alt="" loading="lazy"></figure>
+    </div>
+            <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="place">Los Angeles</div>
+    <div class="masonry">
+      <figure data-ar="0.5627" class="ph" tabindex="0"><video src="videos/nov-42.mp4" poster="images/nov-42.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-43.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-44.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-45.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-46.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-47.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-48.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-49.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-50.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-51.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.46" class="ph" tabindex="0"><img src="images/nov-52.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-53.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.9027" class="ph" tabindex="0"><img src="images/nov-54.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/nov-55.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.7618" class="ph" tabindex="0"><img src="images/nov-56.jpg" alt="" loading="lazy"></figure>
+    </div>
+            <div class="tripmark mid"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <figure class="feature quote-photo">
+      <img src="images/nov-58.jpg" alt="" loading="lazy">
+    </figure>
+            <div class="chapter" id="december"><span class="line"></span><span class="name">December</span><span class="line"></span></div>
+    <div class="masonry">
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-1.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-2.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-3.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-4.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-5.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph" tabindex="0"><img src="images/dec-9.jpg" alt="" loading="lazy"></figure>
+      <figure data-ar="0.75" class="ph wide" tabindex="0"><img src="images/dec-10.jpg" alt="" loading="lazy"></figure>
+    </div>
+</section>
+<section class="next">
+    <div class="tripmark"><span class="line"></span><span class="star">✦</span><span class="line"></span></div>
+    <div class="story" id="caltrain-station">
+      <p>Did you make it this far? Well, if I can indulge you with one specific story from this year, let it be this one:</p>
+      <p>In a version of the afterlife (not one where we are uploaded into an AI), I think I imagined it in some form like the Caltrain station in San Francisco, and the run-in I had this last October. There I was, on a bright Saturday morning, a book in hand, my backpack on, wearing my shades. I was visiting for my five-year Stanford reunion. As I was in line waiting to board, a familiar face approached me: an old friend from school.</p>
+      <p>“Oh my god no way! I didn’t know you were coming?!”</p>
+      <p>“How are you? How have you been?”</p>
+      <p>“Let’s ride down together.”</p>
+      <p>And so we did. San Francisco fading behind us as the train made its descent into the Bay.</p>
+      <p>Wasn’t reunion supposed to be nerve-wracking, from Stanford no less? All the ideas of how a box-checked life was supposed to go, no more? That short stint at the startup, the city that was not New York, the continued single status.</p>
+      <p>Such fears couldn’t have been further from the truth. For in reality, I was just happy to see a friend.</p>
+      <p>And so for the duration of the ride down, we also went down our stories of the last five years — laughing, reminiscing, exchanging tea.</p>
+      <p>There was my move back home. Not selling my tech startup for a kajillion dollars by 25? You wouldn’t believe it, but I could drive a forklift now. I don’t know how, but I went to three weddings in Italy in a year! Talk of couples that broke up we had not expected. Talk of couples that broke up we <em>had</em> expected. Career pivots, family drama. By the way, I really got into bodybuilding.</p>
+      <p>The world continues, and so do we. All of us existing, seeking, moving about. Chapters opening, being written, closing. New ones beginning. People come, go, come back. </p>
+      <p>It’s never really goodbye forever with anyone.</p>
+      <p>The Caltrain descending,</p>
+      <p>out of that great city,</p>
+      <p>that mighty city,</p>
+      <p>San Francisco.</p>
+      <p>A stop at each station, and for a brief moment, a past life witnessed: San Mateo, Redwood City, Menlo Park.</p>
+      <p>We arrived at Palo Alto and disembarked. The train was indifferent — new passengers hopped on; its journey continued onwards, deeper into the Bay.</p>
+      <p>Yet we were already walking up Palm Drive to campus.</p>
+    </div>
+</section>
+</main>
+
+<script>
+  const cover = document.getElementById('cover');
+  const progress = document.getElementById('progress');
+  function onScroll() {
+    const vh = window.innerHeight;
+    const t = Math.min(window.scrollY / (vh * 0.9), 1);
+    cover.style.opacity = 1 - t;
+    cover.style.transform = 'translateY(' + (window.scrollY * 0.22) + 'px)';
+    const h = document.documentElement.scrollHeight - vh;
+    progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.writing p').forEach(p => io.observe(p));
+</script>
+<script>
+  (function () {
+    var vids = document.querySelectorAll('.ph video');
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+    vids.forEach(function (v) {
+      v.removeAttribute('controls');
+      if (ios) {
+        v.addEventListener('webkitbeginfullscreen', function () {
+          if (v.webkitExitFullscreen) v.webkitExitFullscreen();
+        });
+      }
+      var fig = v.parentElement;
+      if (fig) {
+        fig.addEventListener('click', function () {
+          if (v.paused) { v.play().catch(function () {}); }
+          else { v.pause(); }
+        });
+      }
+    });
+    if (ios || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.play().catch(function () {}); }
+        else { e.target.pause(); }
+      });
+    }, { threshold: 0.15 });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+</script>
+<script>
+  (function () {
+    var GAP = 8, UNIT = 8;
+    function size() {
+      var cols = window.innerWidth <= 640 ? 2 : 3;
+      document.querySelectorAll('.masonry').forEach(function (box) {
+        var colW = (box.clientWidth - GAP * (cols - 1)) / cols;
+        box.querySelectorAll('.ph').forEach(function (fig) {
+          var ar = parseFloat(fig.getAttribute('data-ar')) || 1;
+          var w = fig.classList.contains('wide') ? colW * 2 + GAP : colW;
+          var h = w / ar;
+          fig.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + GAP) / (UNIT + GAP)));
+        });
+      });
+    }
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(size, 120); });
+    size();
+  })();
+</script>
+<script data-goatcounter="https://kasha2026.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1dd9abf1-f924-445d-88e1-41123814550b"></script>
+</body>
+</html>
