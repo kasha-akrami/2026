@@ -166,6 +166,16 @@
   .gb-entry .gb-note { font-style: italic; font-size: 1.06rem; line-height: 1.55; margin: 0 0 8px; }
   .gb-entry .gb-date { font-size: .85rem; color: #8c8064; margin: 0; }
   .gb-empty { text-align: center; font-style: italic; color: #8c8064; padding: 30px 0 6px; }
+
+  /* lightbox */
+  figure img { cursor: zoom-in; }
+  #lightbox { position: fixed; inset: 0; z-index: 999; background: rgba(24,18,10,.94);
+    display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 96vh; width: auto; height: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5); }
+  #lightbox .lb-close { position: absolute; top: 10px; right: 18px; color: #f6f1e4;
+    font-family: Georgia, serif; font-size: 2rem; line-height: 1; padding: 8px; }
 </style>
 </head>
 <body>
@@ -1008,5 +1018,39 @@
 </script>
 <script data-goatcounter="https://kasha2026.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="1dd9abf1-f924-445d-88e1-41123814550b"></script>
+
+<div id="lightbox" role="dialog" aria-label="Photo viewer"><span class="lb-close">&times;</span><img alt=""></div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lightbox');
+  var lbImg = lb.querySelector('img');
+  var pushed = false;
+  function open(src) {
+    lbImg.src = src;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ lb: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+  }
+  function close(fromPop) {
+    lb.classList.remove('open');
+    lbImg.removeAttribute('src');
+    document.body.style.overflow = '';
+    if (pushed && !fromPop) { pushed = false; history.back(); }
+    pushed = false;
+  }
+  document.addEventListener('click', function (e) {
+    var img = e.target.closest ? e.target.closest('figure img') : null;
+    if (img && !lb.classList.contains('open')) { open(img.currentSrc || img.src); }
+  });
+  lb.addEventListener('click', function () { close(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lb.classList.contains('open')) close(false);
+  });
+  window.addEventListener('popstate', function () {
+    if (lb.classList.contains('open')) close(true);
+  });
+})();
+</script>
 </body>
 </html>
