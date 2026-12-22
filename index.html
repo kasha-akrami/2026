@@ -159,6 +159,7 @@
   .gb-form input, .gb-form textarea { width: 100%; box-sizing: border-box; background: #fffdf6; border: 1px solid #cbb894; border-radius: 8px; padding: 13px 16px; font-family: inherit; font-size: 1rem; color: #4a3a22; margin: 0 0 24px; }
   .gb-form textarea { min-height: 110px; resize: vertical; }
   .gb-form button { display: block; margin: 4px auto 0; background: #9c7c46; color: #fffcf0; border: none; border-radius: 999px; padding: 14px 38px; font-family: inherit; font-size: 1.02rem; font-weight: 700; cursor: pointer; }
+  .gb-form button:disabled { opacity: .55; cursor: default; }
   .gb-msg { text-align: center; font-style: italic; color: #8c8064; min-height: 1.4em; margin: 18px 0 0; }
   .gb-entries { margin-top: 54px; border-top: 1px solid #cbb894; text-align: left; }
   .gb-entry { padding: 26px 0 22px; border-bottom: 1px solid #ded2b2; }
@@ -988,6 +989,7 @@
         .then(function (j) { render((j && j.notes) || []); })
         .catch(function () { entriesEl.innerHTML = ''; });
     }
+    var btn = form.querySelector('button[type="submit"]');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = document.getElementById('gb-name').value.trim();
@@ -995,6 +997,7 @@
       var note = document.getElementById('gb-note').value.trim();
       var trap = document.getElementById('gb-website');
       if (!name || !city || !note) { msg.textContent = 'Please fill in every field.'; return; }
+      if (btn) btn.disabled = true;
       msg.textContent = 'Sending\u2026';
       fetch(ENDPOINT, {
         method: 'POST',
@@ -1007,9 +1010,12 @@
         .then(function (j) {
           if (!j || !j.ok) throw new Error('bad');
           form.reset();
+          if (btn) btn.disabled = false;
           msg.textContent = 'Got it \u2014 your note is on the wall.';
+          load();
         })
         .catch(function () {
+          if (btn) btn.disabled = false;
           msg.textContent = 'Something went wrong \u2014 please try again.';
         });
     });
