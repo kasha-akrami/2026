@@ -1007,7 +1007,7 @@
         .then(function (j) {
           if (!j || !j.ok) throw new Error('bad');
           form.reset();
-          msg.textContent = 'Got it \u2014 your note will appear once I\u2019ve approved it.';
+          msg.textContent = 'Got it \u2014 your note is on the wall.';
         })
         .catch(function () {
           msg.textContent = 'Something went wrong \u2014 please try again.';
